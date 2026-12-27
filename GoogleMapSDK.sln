@@ -15,6 +15,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GoogleMapSDK.UI.Winform.Tes
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GoogleMapSDK.UI.WPF", "GoogleMapSDK.UI.WPF\GoogleMapSDK.UI.WPF.csproj", "{8F877E13-4129-4419-8DDE-C35B524D79EA}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GoogleMapSDK.UI.WPF.Test", "GoogleMapSDK.UI.WPF.Test\GoogleMapSDK.UI.WPF.Test.csproj", "{30C809DB-E6A0-4FA8-99E6-C61185AB985D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -45,6 +47,10 @@ Global
 		{8F877E13-4129-4419-8DDE-C35B524D79EA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8F877E13-4129-4419-8DDE-C35B524D79EA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8F877E13-4129-4419-8DDE-C35B524D79EA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{30C809DB-E6A0-4FA8-99E6-C61185AB985D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{30C809DB-E6A0-4FA8-99E6-C61185AB985D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{30C809DB-E6A0-4FA8-99E6-C61185AB985D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{30C809DB-E6A0-4FA8-99E6-C61185AB985D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

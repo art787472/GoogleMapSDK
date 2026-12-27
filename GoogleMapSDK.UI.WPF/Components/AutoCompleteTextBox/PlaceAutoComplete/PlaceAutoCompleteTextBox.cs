@@ -21,7 +21,7 @@ namespace GoogleMapSDK.UI.WPF.Components.AutoCompleteTextBox.PlaceAutoComplete
         {
             this.SelectFinished += OnSelectFinished;
             this.detailPresenter = factory.Create<AutoCompleteTextBoxBase, BasePresenter>((AutoCompleteTextBoxBase)this, typeof(PlaceAutoCompletePresenter));
-            this.DisplayMember = "description";
+            this.DisplayMember = "structured_formatting.main_text";
         }
 
 
@@ -31,6 +31,7 @@ namespace GoogleMapSDK.UI.WPF.Components.AutoCompleteTextBox.PlaceAutoComplete
         public override Action<object, Place> PlaceSelected { get => _placeSelected; set => _placeSelected = value; }
 
         public void OnSelectFinished(object sender, object item)
+        
         {
 
             var prediction = (Prediction)_listBox.SelectedValue;
@@ -44,7 +45,7 @@ namespace GoogleMapSDK.UI.WPF.Components.AutoCompleteTextBox.PlaceAutoComplete
 
         protected override void GetCompleteSource()
         {
-            this.detailPresenter.GetDataSource(this._textBox.Text);
+            this.detailPresenter.GetDataSource(this.Text);
 
         }
 

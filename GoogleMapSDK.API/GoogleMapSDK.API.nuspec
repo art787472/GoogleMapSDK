@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+
+  <metadata>
+
+    <!-- 套件資訊 -->
+    <id>GoogleMapSDK.API</id>
+    <version>1.0.12</version>
+
+    <title>GoogleMapSDK.API</title>
+
+    <authors>Yi Cheng Chen</authors>
+    <owners>Yi Cheng Chen</owners>
+
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+
+    <description>
+      Google Maps API SDK for .NET Framework 4.7.2
+    </description>
+
+    <summary>
+      SDK for Google Maps APIs
+    </summary>
+
+    <releaseNotes>
+      Initial release
+    </releaseNotes>
+
+    <copyright>
+      Copyright © 2026
+    </copyright>
+
+    <tags>
+      google maps geocode routes places sdk
+    </tags>
+
+    <!-- NuGet 相依套件 -->
+    <dependencies>
+
+      <group targetFramework=".NETFramework4.7.2">
+
+        <dependency id="Microsoft.Bcl.AsyncInterfaces" version="9.0.6" />
+		<dependency id="Microsoft.Extensions.Configuration.Abstractions" version="9.0.6" />
+		<dependency id="Microsoft.Extensions.DependencyInjection.Abstractions" version="9.0.6" />
+		<dependency id="Microsoft.Extensions.Primitives" version="9.0.6" />
+		<dependency id="Newtonsoft.Json" version="13.0.3" />
+		<dependency id="System.Buffers" version="4.5.1" />
+		<dependency id="System.Memory" version="4.5.5" />
+		<dependency id="System.Numerics.Vectors" version="4.5.0" />
+		<dependency id="System.Runtime.CompilerServices.Unsafe" version="6.0.0" />
+		<dependency id="System.Threading.Tasks.Extensions" version="4.5.4" />
+		<dependency id="System.ValueTuple" version="4.5.0" />
+		<dependency id="Microsoft.Extensions.Configuration.Json" version="10.0.0.8" />
+		
+
+      </group>
+
+    </dependencies>
+
+  </metadata>
+
+  <files>
+
+    <file src="bin\Release\GoogleMapSDK.API.dll" target="lib\net472" />
+	<file src="bin\Release\GoogleMapSDK.Contract.dll" target="lib\net472" />
+	<file src="bin\Release\HttpRequest.dll" target="lib\net472" />
+	<file src="bin\Release\IOCDependencyInjection.dll" target="lib\net472" />
+
+  </files>
+
+</package>

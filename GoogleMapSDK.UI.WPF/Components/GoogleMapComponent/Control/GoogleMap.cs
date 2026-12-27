@@ -95,16 +95,21 @@ namespace GoogleMapSDK.UI.WPF.Components.GoogleMapComponent.Control
 
         public void RemoveMarker(Place place)
         {
-            throw new NotImplementedException();
+            GMapMarker marker = new GMapMarker(new PointLatLng(place.Location.Lat, place.Location.Lng));
+            MarkerOverlay.Remove(marker);
+           
         }
 
         public void RemoveRoutes(MapRoute route)
         {
-            throw new NotImplementedException();
+            RouteOverlay.Clear();
+            GMapRoute gMapRoute = new GMapRoute(route.Points);
+            RouteOverlay.Remove(gMapRoute);
         }
 
         private void InitializeComponent()
         {
+            GMaps.Instance.Mode = AccessMode.ServerOnly;
             this.gMapControl1 = new GMapControl();
             
             // 

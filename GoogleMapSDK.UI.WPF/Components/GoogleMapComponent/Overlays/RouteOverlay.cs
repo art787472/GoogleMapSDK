@@ -32,8 +32,14 @@ namespace GoogleMapSDK.UI.WPF.Components.GoogleMapComponent.Overlays
             var route = (GMapRoute)m;
             overlay.Add(route);
             this.gMap.Markers.Add(route);
+           
         }
 
+        public override void Clear()
+        {
+            var overlay = this.GetOverlay("route", true);
+            this.gMap.Markers.Clear();
+        }
         public override void AddRange(object[] m)
         {
             throw new NotImplementedException();
@@ -42,6 +48,11 @@ namespace GoogleMapSDK.UI.WPF.Components.GoogleMapComponent.Overlays
         public override void AddRange(object[] m, string id)
         {
             throw new NotImplementedException();
+        }
+
+        public override void Remove(object m)
+        {
+            this.gMap.Markers.Remove((GMapRoute)m);
         }
     }
 }

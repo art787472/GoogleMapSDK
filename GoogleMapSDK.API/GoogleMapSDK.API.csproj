@@ -40,6 +40,9 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\..\HttpRequest\HttpRequest\bin\Debug\HttpRequest.dll</HintPath>
     </Reference>
+    <Reference Include="IOCDependencyInjection">
+      <HintPath>..\..\IOCDependencyInjection\IOCDependencyInjection\bin\Release\IOCDependencyInjection.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=9.0.0.6, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.9.0.6\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
     </Reference>

@@ -6,7 +6,7 @@
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
     <ProjectGuid>{8F877E13-4129-4419-8DDE-C35B524D79EA}</ProjectGuid>
-    <OutputType>WinExe</OutputType>
+    <OutputType>Library</OutputType>
     <RootNamespace>GoogleMapSDK.UI.WPF</RootNamespace>
     <AssemblyName>GoogleMapSDK.UI.WPF</AssemblyName>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
@@ -36,6 +36,9 @@
     <DefineConstants>TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup>
+    <StartupObject />
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
@@ -146,23 +149,16 @@
     <Reference Include="PresentationFramework" />
   </ItemGroup>
   <ItemGroup>
-    <ApplicationDefinition Include="App.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </ApplicationDefinition>
     <Compile Include="Components\AutoCompleteTextBox\Base\BaseAutoCompleteBox.cs" />
     <Compile Include="Components\AutoCompleteTextBox\Enum\AutoTextBoxState.cs" />
     <Compile Include="Components\AutoCompleteTextBox\PlaceAutoComplete\PlaceAutoCompleteTextBox.cs" />
+    <Compile Include="Utility\Extension.cs" />
     <Compile Include="Utility\KeyConverter.cs" />
     <Compile Include="WPFUIKitRegistraction.cs" />
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Compile Include="App.xaml.cs">
-      <DependentUpon>App.xaml</DependentUpon>
-      <SubType>Code</SubType>
-    </Compile>
     <Compile Include="Components\GoogleMapComponent\Control\GoogleMap.cs" />
     <Compile Include="Components\GoogleMapComponent\Overlays\AOverlay.cs" />
     <Compile Include="Components\GoogleMapComponent\Overlays\MarkerOverlay.cs" />

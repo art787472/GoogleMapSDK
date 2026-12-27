@@ -61,6 +61,25 @@ namespace GoogleMapSDK.UI.WPF.Components.GoogleMapComponent.Overlays
             {
                 throw new NotImplementedException();
             }
+
+        public override void Clear()
+        {
+            var overlay = this.GetOverlay("marker");
+            gMap.Markers.Clear();
         }
+
+        public override void Remove(object m)
+        {
+            var overlay = this.GetOverlay("marker", true);
+            var marker = (GMapMarker)m;
+            overlay.Remove(marker);
+            gMap.Markers.Clear();
+            foreach (var item in overlay)
+            {
+                gMap.Markers.Add(item);
+
+            }
+        }
+    }
     }
 

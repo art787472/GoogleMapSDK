@@ -1,27 +1,32 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Input;
 using GoogleMapSDK.Contract.ComponentContract;
 using GoogleMapSDK.Contract.Models;
 using GoogleMapSDK.UI.WPF.Component.Enum;
 using GoogleMapSDK.UI.WPF.Utility;
 using Newtonsoft.Json.Linq;
+using static System.Net.Mime.MediaTypeNames;
+using static GoogleMapSDK.Contract.API.Models.ResponseModels.QueryAutoCompleteResponseModel;
 using static GoogleMapSDK.Contract.ComponentContract.AutoCompleteContract;
 
 namespace GoogleMapSDK.UI.WPF.Components.AutoCompleteTextBox.Base
 {
-    public abstract class BaseAutoCompleteBox<T1, T2> : UserControl, AutoCompleteTextBoxBase
+    public abstract class BaseAutoCompleteBox<T1, T2> : TextBox, AutoCompleteTextBoxBase
     {
         // 建構元
         public BaseAutoCompleteBox() { Initialize(); }
         private AutoTextBoxState state;
         private string _displayMember;
-        protected TextBox _textBox;
         public string DisplayMember
         {
             get
@@ -47,8 +52,9 @@ namespace GoogleMapSDK.UI.WPF.Components.AutoCompleteTextBox.Base
             }
         }
         public BasePresenter Presenter { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-        
+
         protected ListBox _listBox;
+        protected Popup _popup;
         public abstract Action<object, Place> PlaceSelected { get; set; }
 
         private IEnumerable<T1> _dataSource;
@@ -79,20 +85,28 @@ namespace GoogleMapSDK.UI.WPF.Components.AutoCompleteTextBox.Base
             if (GetDisplayFunc != null) return GetDisplayFunc(item);
             try
             {
-                Type itemType = DataSource.GetType().GetGenericArguments()[0];
-                if (itemType == null)
+                var parts = DisplayMember.Split('.');
+                Type currentType = typeof(T1);
+                var chain = new List<PropertyInfo>(parts.Length);
+                foreach (var part in parts)
                 {
-
+                    var prop = currentType.GetProperty(part);
+                    if (prop == null)
+                        throw new Exception($"Cannot find the property named '{part}' on {currentType.Name}");
+                    chain.Add(prop);
+                    currentType = prop.PropertyType;
                 }
-                var displayInfo = itemType.GetProperty(DisplayMember);
-                if (displayInfo == null)
+                GetDisplayFunc = (x) =>
                 {
-                    throw new Exception($"Cannot find the property named '{DisplayMember}'");
-                }
-                GetDisplayFunc = (x) => displayInfo.GetValue(x).ToString();
+                    object value = x;
+                    foreach (var p in chain)
+                    {
+                        if (value == null) return null;
+                        value = p.GetValue(value);
+                    }
+                    return value?.ToString();
+                };
                 return GetDisplayFunc(item);
-
-
             }
             catch (Exception ex)
             {
@@ -122,38 +136,54 @@ namespace GoogleMapSDK.UI.WPF.Components.AutoCompleteTextBox.Base
         public void Initialize()
         {
             _listBox = new ListBox();
-            _textBox = new TextBox();
+            _listBox.FontFamily = new System.Windows.Media.FontFamily("微軟正黑體");
+            _listBox.SetBinding(FrameworkElement.WidthProperty,
+                new Binding(nameof(ActualWidth)) { Source = this });
+
+            _popup = new Popup
+            {
+                PlacementTarget = this,
+                Placement = PlacementMode.Bottom,
+                StaysOpen = false,
+                AllowsTransparency = true,
+                Child = _listBox,
+            };
+
+            this.TextChanged += OnTextChanged;
             this.KeyUp += OnKeyUp;
-            this._textBox.TextChanged += OnTextChanged;
-            Grid mainLayoutGrid = new Grid();
-            RowDefinition row1 = new RowDefinition();
-            row1.Height = GridLength.Auto; // 第一行自動調整高度 (用於 TextBox)
-            mainLayoutGrid.RowDefinitions.Add(row1);
+            _listBox.MouseLeftButtonUp += _listBox_MouseLeftButtonUp;
+        }
 
-            RowDefinition row2 = new RowDefinition();
-            row2.Height = new GridLength(1, GridUnitType.Star); // 第二行佔據剩餘空間 (用於 ListBox)
-            mainLayoutGrid.RowDefinitions.Add(row2);
-            Grid.SetRow(_textBox, 0); // TextBox 放在第一行
-            mainLayoutGrid.Children.Add(_textBox);
+        private void _listBox_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            // 只在使用者實際點擊某一筆 ListBoxItem 時才視為「完成選取」，
+            // 避免程式化 SelectedIndex = 0 造成的誤觸。
+            var clicked = ItemsControl.ContainerFromElement(_listBox, e.OriginalSource as DependencyObject) as ListBoxItem;
+            if (clicked == null) return;
+            if (_listBox.SelectedItem == null) return;
 
-            Grid.SetRow(_listBox, 1); // ListBox 放在第二行
-            mainLayoutGrid.Children.Add(_listBox);
-
-            // 5. 將這個 Grid 設定為 UserControl 的唯一內容
-            this.Content = mainLayoutGrid;
-            _listBox.Visibility = Visibility.Collapsed;
+            this.Text = (string)GetDisplayName((T1)_listBox.SelectedItem);
+            _popup.IsOpen = false;
+            this.SelectFinished?.Invoke(this, GetSelectItem((T1)_listBox.SelectedItem));
+            state = AutoTextBoxState.Complete;
         }
 
         private void OnTextChanged(object sender, TextChangedEventArgs e)
         {
             if (this.state == AutoTextBoxState.Preview) return;
-            GetCompleteSource();
+
+
+            this.DebounceTime(() => {
+                GetCompleteSource();
+            }, 1000);
+
         }
 
         private void OnKeyUp(object sender, KeyEventArgs e)
         {
-            WPFKeyConverter.TryConvert(e.Key, out ConsoleKey key );
+            WPFKeyConverter.TryConvert(e.Key, out ConsoleKey key);
             this_KeyUp(sender, key);
+
         }
 
 
@@ -169,37 +199,37 @@ namespace GoogleMapSDK.UI.WPF.Components.AutoCompleteTextBox.Base
             switch (e)
             {
                 case ConsoleKey.Tab:
-                    if (_listBox.Visibility == System.Windows.Visibility.Hidden) return;
+                    if (!_popup.IsOpen) return;
                     //e.SuppressKeyPress = true;
                     state = AutoTextBoxState.Complete;
-                    this._textBox.Text = (string)GetDisplayName((T1)_listBox.SelectedItem);
-                    this._textBox.SelectionStart = this._textBox.Text.Length;
-                    _listBox.Visibility = System.Windows.Visibility.Hidden;
+                    this.Text = (string)GetDisplayName((T1)_listBox.SelectedItem);
+                    this.SelectionStart = this.Text.Length;
+                    _popup.IsOpen = false;
                     var item = GetSelectItem((T1)_listBox.SelectedItem);
                     this.SelectFinished?.Invoke(this, item);
                     break;
 
                 case ConsoleKey.DownArrow:
                     {
-                        if (_listBox.Visibility == System.Windows.Visibility.Hidden) return;
+                        if (!_popup.IsOpen) return;
                         _listBox.SelectedIndex =
                             _listBox.SelectedIndex < _listBox.Items.Count - 1 ?
                             _listBox.SelectedIndex + 1 :
                             0;
                         state = AutoTextBoxState.Preview;
-                        this._textBox.Text = (string)GetDisplayName((T1)_listBox.SelectedItem);
-                        this._textBox.SelectionStart = this._textBox.Text.Length;
+                        this.Text = (string)GetDisplayName((T1)_listBox.SelectedItem);
+                        this.SelectionStart = this.Text.Length;
                         break;
                     }
                 case ConsoleKey.UpArrow:
                     {
-                        if (_listBox.Visibility == System.Windows.Visibility.Hidden) return;
+                        if (!_popup.IsOpen) return;
                         _listBox.SelectedIndex =
                             _listBox.SelectedIndex > 0 ?
                             _listBox.SelectedIndex - 1 :
                             _listBox.Items.Count - 1;
-                        this._textBox.Text = (string)GetDisplayName((T1)_listBox.SelectedItem); ;
-                        this._textBox.SelectionStart = this._textBox.Text.Length;
+                        this.Text = (string)GetDisplayName((T1)_listBox.SelectedItem); ;
+                        this.SelectionStart = this.Text.Length;
                         break;
                     }
 
@@ -210,7 +240,7 @@ namespace GoogleMapSDK.UI.WPF.Components.AutoCompleteTextBox.Base
                     }
             }
         }
-    
+
 
 
         public void UpdateListBox()
@@ -218,12 +248,12 @@ namespace GoogleMapSDK.UI.WPF.Components.AutoCompleteTextBox.Base
             if (state != AutoTextBoxState.Editing) return;
 
             if (DataSource == null) return;
-            string inputText = this._textBox.Text;
+            string inputText = this.Text;
 
 
             if (inputText.Length < 1)
             {
-                _listBox.Visibility = System.Windows.Visibility.Collapsed;
+                _popup.IsOpen = false;
                 return;
             }
             if (DataSource == null) return;
@@ -237,23 +267,20 @@ namespace GoogleMapSDK.UI.WPF.Components.AutoCompleteTextBox.Base
 
             if (matches.Count == 0)
             {
-                _listBox.Visibility = System.Windows.Visibility.Hidden;
+                _popup.IsOpen = false;
                 return;
             }
 
-            _listBox.Visibility = System.Windows.Visibility.Visible;
+            _popup.IsOpen = true;
             _listBox.ItemsSource = matches;
-            
-            _listBox.DisplayMemberPath = DisplayMember;
-            
-            _listBox.SelectedIndex = 0;
 
-            _listBox.FontFamily = new System.Windows.Media.FontFamily("微軟正黑體");
+            _listBox.DisplayMemberPath = DisplayMember;
+
+            _listBox.SelectedIndex = 0;
 
             //int itemheghit = TextRenderer.MeasureText("測試", _listBox.Font).Height + 5;
             int itemheghit = 15;
             _listBox.Height = itemheghit * matches.Count;
-            _listBox.Width = this.Width;
         }
     }
 }

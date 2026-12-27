@@ -46,6 +46,7 @@ namespace GoogleMapSDK.Core.Presenters
             };
             var response = await context.placesAPI.QueryAutoComplete(model);
             View.AutoCompleteFinish(response.predictions.ToList());
+
         }
 
         public async void GetPlaceDetail(string placeID)
@@ -56,12 +57,25 @@ namespace GoogleMapSDK.Core.Presenters
                
             };
             var res = await context.placesAPI.PlaceDetailAsync(placeDetailModel);
+            var time = res.result.opening_hours;
+
+            var photoRequest = new PhotoRequest { Photo_reference = res.result.photos.FirstOrDefault().photo_reference, MaxWidth = res.result.photos.FirstOrDefault().width };
+            var photoResource = await context.placesAPI.PhotoReference(photoRequest);
 
             var place = new Place()
             {
+                PlaceId = placeID,
                 Name = res.result.name,
-                Location = new Location(res.result.geometry.location.lat, res.result.geometry.location.lng)
-
+                Location = new Location(res.result.geometry.location.lat, res.result.geometry.location.lng),
+                Rating = res.result.rating,
+                Address = res.result.formatted_address,
+                Photo_Reference = photoResource,
+                Phone = res.result.formatted_phone_number,
+                Website = res.result.website,
+                isOpenNow = res.result.current_opening_hours?.open_now ?? false ,
+                CurrentOpeningHours = res.result.current_opening_hours,
+                EditorialSummary = res.result.editorial_summary,
+                Reviews = res.result.reviews
             };
             this.View.GetPlactDetailFinish(place);
         }

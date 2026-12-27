@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+
+  <metadata>
+
+    <id>GoogleMapSDK.Core</id>
+    <version>1.0.14</version>
+
+    <authors>Yi Cheng Chen</authors>
+    <owners>Yi Cheng Chen</owners>
+
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+
+    <description>
+      Core UI layer for GoogleMapSDK (WinForms + EF6 + SQLite)
+    </description>
+
+    <tags>
+      google maps winforms ef6 sqlite sdk
+    </tags>
+
+    <dependencies>
+
+      <group targetFramework=".NETFramework4.7.2">
+
+        <!-- EF6 不用放 dll，直接 dependency -->
+        <dependency id="EntityFramework" version="6.4.4" />
+
+        <!-- Google Maps / UI -->
+        <dependency id="GMap.NET.Core" version="2.1.7" />
+        <dependency id="GMap.NET.WinForms" version="2.1.7" />
+
+        <!-- Microsoft extensions -->
+        <dependency id="Microsoft.Bcl.AsyncInterfaces" version="9.0.6" />
+        <dependency id="Microsoft.Extensions.Configuration.Abstractions" version="9.0.6" />
+        <dependency id="Microsoft.Extensions.DependencyInjection.Abstractions" version="9.0.6" />
+        <dependency id="Microsoft.Extensions.Primitives" version="9.0.6" />
+
+        <!-- JSON -->
+        <dependency id="Newtonsoft.Json" version="13.0.3" />
+
+        <!-- System packages -->
+        <dependency id="System.Buffers" version="4.5.1" />
+        <dependency id="System.Memory" version="4.5.5" />
+        <dependency id="System.Numerics.Vectors" version="4.5.0" />
+        <dependency id="System.Runtime.CompilerServices.Unsafe" version="6.0.0" />
+        <dependency id="System.Threading.Tasks.Extensions" version="4.5.4" />
+        <dependency id="System.ValueTuple" version="4.5.0" />
+
+        <!-- SQLite -->
+        <dependency id="System.Data.SQLite.Core" version="1.0.115.5" />
+        <dependency id="System.Data.SQLite.EF6" version="1.0.115.5" />
+        <dependency id="System.Data.SQLite.Linq" version="1.0.115.5" />
+
+        <!-- SQL Server -->
+        <dependency id="System.Data.SqlClient" version="4.8.3" />
+
+      </group>
+
+    </dependencies>
+
+  </metadata>
+
+  <files>
+    <file src="bin\Release\GoogleMapSDK.Contract.dll" target="lib\net472" />
+
+    <!-- Core DLL -->
+    <file src="bin\Release\GoogleMapSDK.Core.dll" target="lib\net472" />
+
+    <!-- PDB（建議保留） -->
+    <file src="bin\Release\GoogleMapSDK.Core.pdb" target="lib\net472" />
+
+
+  </files>
+
+</package>

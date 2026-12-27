@@ -16,6 +16,8 @@ namespace GoogleMapSDK.UI.WPF.Components.GoogleMapComponent.Overlays
         public abstract void Add(object m, string id);
         public abstract void AddRange(object[] m);
         public abstract void AddRange(object[] m, string id);
+        public abstract void Remove(object m);
+        public abstract void Clear();
 
         protected List<GMapMarker> GetOverlay(string overLayId = "", bool clear = false)
         {

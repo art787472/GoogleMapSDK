@@ -57,14 +57,14 @@ namespace GoogleMapSDK.API.Context
         //    this.routesAPI = routesAPI;
         //}
 
-        public GoogleMapContext(Request request,IDirectionAPI directionAPI, IGeoCodeAPI geoCodeAPI, IPlaceAPI placeAPI, IRoutesAPI routesAPI, IConfiguration configuration)
+        public GoogleMapContext(Request request, IDirectionAPI directionAPI, IGeoCodeAPI geoCodeAPI, IPlaceAPI placeAPI, IRoutesAPI routesAPI, IConfiguration configuration)
         {
 
             //Token = configuration["apiKey"];
             //request.Token = Token;
             _contextInstance = this;
 
-            request.AddSetting(settings);
+            //request.AddSetting(settings);
             //AddHeaders(request);
 
             this.request = request;
@@ -72,6 +72,13 @@ namespace GoogleMapSDK.API.Context
             this.directionAPI = directionAPI;
             this.placesAPI = placeAPI;
             this.routesAPI = routesAPI;
+
+            this.Token = configuration["apiKey"] ?? ConfigurationManager.AppSettings["apiKey"];
+            request.Token = Token;
+            _contextInstance = this;
+
+            request.AddSetting(settings);
+            AddHeaders(request);
         }
 
         public GoogleMapContext()

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
+using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
@@ -9,7 +10,7 @@ using GoogleMapSDK.API;
 using IOCDependencyInjection;
 using Microsoft.Extensions.Configuration;
 
-namespace GoogleMapSDK.UI.WPF
+namespace GoogleMapSDK.UI.WPF.Test
 {
     /// <summary>
     /// App.xaml 的互動邏輯
